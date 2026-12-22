@@ -4,17 +4,21 @@ import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 
 interface Props {
   users: listUser;
-  canManage: boolean;
+  canEdit: boolean;
+  canDelete: boolean;
   onEdit: (user: User) => void;
   onDelete: (id: string) => void;
 }
 
 export const UsersTable: React.FC<Props> = ({
   users,
-  canManage,
+  canEdit,
+  canDelete,
   onEdit,
   onDelete,
 }) => {
+  const showActions = canEdit || canDelete;
+
   return (
     <section className="table-container ">
       <table className="users-table CardStyle">
@@ -25,7 +29,7 @@ export const UsersTable: React.FC<Props> = ({
             <th>Asigned</th>
             <th>Completed</th>
             <th>Progress</th>
-            {canManage && <th>Acction</th>}
+            {showActions && <th>Action</th>}
           </tr>
         </thead>
 
@@ -71,30 +75,35 @@ export const UsersTable: React.FC<Props> = ({
                     {progress}%
                   </div>
                 </td>
-                {canManage && (
+                {showActions && (
                   <td
                     style={{
                       display: "flex",
                       gap: ".5rem",
                     }}
                   >
-                    <button
-                      className="btn-card"
-                      onClick={() => {
-                        onEdit(user);
-                      }}
-                    >
-                      <EditOutlinedIcon />
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-card btn-card-danger"
-                      onClick={() => {
-                        onDelete(user.Client_id);
-                      }}
-                    >
-                      <DeleteForeverOutlinedIcon fontSize="small" />
-                    </button>
+                    {canEdit && (
+                      <button
+                        type="button"
+                        className="btn-card"
+                        onClick={() => {
+                          onEdit(user);
+                        }}
+                      >
+                        <EditOutlinedIcon fontSize="small" />
+                      </button>
+                    )}
+                    {canDelete && (
+                      <button
+                        type="button"
+                        className="btn-card btn-card-danger"
+                        onClick={() => {
+                          onDelete(user.Client_id);
+                        }}
+                      >
+                        <DeleteForeverOutlinedIcon fontSize="small" />
+                      </button>
+                    )}
                   </td>
                 )}
               </tr>

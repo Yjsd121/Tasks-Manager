@@ -10,7 +10,7 @@ import { type SelectChangeEvent } from "@mui/material/Select";
 import "./AddTaskform.css";
 import { type Task } from "../../type";
 import { API_URL } from "@/service/Api";
-import { normalizeRole, useUser } from "@/context/usercontext";
+import { useUser } from "@/context/usercontext";
 
 interface Props {
   task: Task | null;
@@ -37,14 +37,14 @@ interface User {
   User_names: string;
 }
 export const AddTask: React.FC<Props> = ({ task, onCancel, onSave }) => {
-  const { user } = useUser();
-  const isEmployee = normalizeRole(user?.role) === "employee";
+  const { user, hasPermission } = useUser();
+  const canAssignAny = hasPermission("tasks:assign_any");
 
   //STATES
   const [formData, setFormData] = React.useState({
     ...initialTask,
     ...task,
-    assignedTo: isEmployee
+    assignedTo: !canAssignAny
       ? user?.id || task?.assignedTo || ""
       : task?.assignedTo || "",
     dueDate: formatDateInput(task?.dueDate),
@@ -77,7 +77,7 @@ export const AddTask: React.FC<Props> = ({ task, onCancel, onSave }) => {
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     try {
-      const payload = isEmployee
+      const payload = !canAssignAny
         ? { ...formData, assignedTo: user?.id || formData.assignedTo }
         : formData;
       await onSave(payload);
@@ -87,7 +87,7 @@ export const AddTask: React.FC<Props> = ({ task, onCancel, onSave }) => {
   };
 
   React.useEffect(() => {
-    if (isEmployee) return;
+    if (!canAssignAny) return;
 
     const getUsers = async () => {
       const response = await fetch(`${API_URL}/Adminview/userid`, {
@@ -104,7 +104,7 @@ export const AddTask: React.FC<Props> = ({ task, onCancel, onSave }) => {
     };
 
     void getUsers();
-  }, [isEmployee]);
+  }, [canAssignAny]);
 
   return (
     <form className="custom-form" onSubmit={handleSubmit}>
@@ -150,7 +150,7 @@ export const AddTask: React.FC<Props> = ({ task, onCancel, onSave }) => {
           </FormControl>
         </Box>
 
-        {!isEmployee && (
+        {canAssignAny && (
           <Box sx={{ minWidth: 120 }}>
             <FormControl fullWidth required>
               <InputLabel>Assigned to</InputLabel>

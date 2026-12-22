@@ -3,6 +3,7 @@ import fs from "fs";
 import path from "path";
 import * as bcrypt from "bcrypt";
 import { pool } from "../utils/bdConnection.js";
+import { ensureAccessTables } from "../access/access.service.js";
 
 async function initLocalDb() {
   const schemaPath = path.resolve(process.cwd(), "database", "schema.sql");
@@ -10,6 +11,9 @@ async function initLocalDb() {
 
   console.log("[DB:INIT] Aplicando esquema SQL...");
   await pool.query(schemaSql);
+
+  console.log("[DB:INIT] Inicializando matriz de permisos por rol...");
+  await ensureAccessTables();
 
   const defaultPass = "Password123!";
   const hashedPass = await bcrypt.hash(defaultPass, 10);

@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import * as Usersservice from "./Users.service.js";
 import type { UserInput } from "../models/User.js";
+import { getPermissionsForRole } from "../access/access.service.js";
 
 interface ValidationResult { errors: string[] }
 
@@ -60,9 +61,16 @@ export const gettingMe = async (req: Request, res: Response) => {
       });
     }
 
+    const permissions = await getPermissionsForRole(Me[0].Role);
+
     return res.status(200).json({
       ok: true,
-      data: Me,
+      data: [
+        {
+          ...Me[0],
+          permissions,
+        },
+      ],
     });
   } catch (err) {
     console.log(err);

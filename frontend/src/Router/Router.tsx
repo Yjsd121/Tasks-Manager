@@ -4,6 +4,7 @@ import { Viewtask } from "../main/Viewtask.tsx";
 import { AdminView } from "@/AdminView/pages/UserView/AdminView";
 import { Dashboard } from "@/AdminView/pages/Dashboard/Dashboard";
 import { Mytasks } from "../AdminView/pages/Mytasks/Mytasks.tsx";
+import { AccessLevels } from "@/AdminView/pages/AccessLevels/AccessLevels";
 import { ProtectedRoute } from "./ProtectedRoute.tsx";
 
 export function AppRouter() {
@@ -23,7 +24,7 @@ export function AppRouter() {
           <Route
             path="User"
             element={
-              <ProtectedRoute allowedRoles={["admin", "supervisor"]}>
+              <ProtectedRoute requiredPermission="users:read">
                 <AdminView />
               </ProtectedRoute>
             }
@@ -31,7 +32,7 @@ export function AppRouter() {
           <Route
             path="Dashboard"
             element={
-              <ProtectedRoute allowedRoles={["admin", "supervisor"]}>
+              <ProtectedRoute requiredPermission="dashboard:view">
                 <Dashboard />
               </ProtectedRoute>
             }
@@ -39,8 +40,18 @@ export function AppRouter() {
           <Route
             path="Mytasks"
             element={
-              <ProtectedRoute allowedRoles={["admin", "supervisor"]}>
+              <ProtectedRoute
+                requiredAnyPermission={["tasks:read_own", "tasks:read_all"]}
+              >
                 <Mytasks />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="Access"
+            element={
+              <ProtectedRoute requiredPermission="access:manage">
+                <AccessLevels />
               </ProtectedRoute>
             }
           />

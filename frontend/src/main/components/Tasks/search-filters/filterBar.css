@@ -9,6 +9,31 @@
   border-radius: 14px;
 }
 
+.filters-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.employee-filter-select {
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface-subtle);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  outline: none;
+}
+
+.employee-filter-select:focus {
+  border-color: var(--accent);
+}
+
 .filters-container {
   background: var(--bg-surface-subtle);
   border: 1px solid var(--border-color);

@@ -2,6 +2,7 @@ import DeleteForeverOutlinedIcon from "@mui/icons-material/DeleteForeverOutlined
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import CalendarTodayOutlinedIcon from "@mui/icons-material/CalendarTodayOutlined";
 import EventOutlinedIcon from "@mui/icons-material/EventOutlined";
+import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
 import { getcolor } from "@/static/getcolor";
 import Box from "@mui/material/Box";
 import InputLabel from "@mui/material/InputLabel";
@@ -17,6 +18,8 @@ interface Props {
   onEdit: (task: Task) => void;
   filter: string;
   handlechange: (id: string, status: Task["status"]) => void;
+  showAssignee?: boolean;
+  canManageTask?: (task: Task) => boolean;
 }
 
 const STATUS_META: Record<string, { label: string; className: string }> = {
@@ -31,6 +34,8 @@ export const Tasksmap: React.FC<Props> = ({
   onEdit,
   filter,
   handlechange,
+  showAssignee = false,
+  canManageTask,
 }) => {
   const formatDate = (date: string) => {
     if (!date) return "—";
@@ -56,6 +61,7 @@ export const Tasksmap: React.FC<Props> = ({
             label: item.status,
             className: "status-pending",
           };
+          const editable = canManageTask ? canManageTask(item) : true;
 
           return (
             <article
@@ -89,6 +95,12 @@ export const Tasksmap: React.FC<Props> = ({
                 <p className="task-description">{item.description}</p>
 
                 <div className="task-dates">
+                  {showAssignee && (
+                    <span className="date-chip" title="Usuario asignado">
+                      <PersonOutlineOutlinedIcon sx={{ fontSize: 14 }} />
+                      {item.assignedName || item.assignedTo}
+                    </span>
+                  )}
                   <span className="date-chip" title="Fecha de creación">
                     <CalendarTodayOutlinedIcon sx={{ fontSize: 14 }} />
                     {formatDate(item.createdAt)}
@@ -100,51 +112,53 @@ export const Tasksmap: React.FC<Props> = ({
                 </div>
               </div>
 
-              <footer className="btns">
-                <div className="check">
-                  <Box sx={{ minWidth: 130 }}>
-                    <FormControl fullWidth size="small">
-                      <InputLabel>Status</InputLabel>
-                      <Select
-                        name="status"
-                        value={item.status}
-                        label="Status"
-                        onChange={(e) => {
-                          handlechange(
-                            item.taskId!,
-                            e.target.value as Task["status"],
-                          );
-                        }}
-                      >
-                        <MenuItem value="pending">Pending</MenuItem>
-                        <MenuItem value="in process">In Process</MenuItem>
-                        <MenuItem value="completed">Completed</MenuItem>
-                      </Select>
-                    </FormControl>
-                  </Box>
-                </div>
+              {editable && (
+                <footer className="btns">
+                  <div className="check">
+                    <Box sx={{ minWidth: 130 }}>
+                      <FormControl fullWidth size="small">
+                        <InputLabel>Status</InputLabel>
+                        <Select
+                          name="status"
+                          value={item.status}
+                          label="Status"
+                          onChange={(e) => {
+                            handlechange(
+                              item.taskId!,
+                              e.target.value as Task["status"],
+                            );
+                          }}
+                        >
+                          <MenuItem value="pending">Pending</MenuItem>
+                          <MenuItem value="in process">In Process</MenuItem>
+                          <MenuItem value="completed">Completed</MenuItem>
+                        </Select>
+                      </FormControl>
+                    </Box>
+                  </div>
 
-                <div className="task-actions">
-                  <button
-                    type="button"
-                    className="btn-card"
-                    onClick={() => onEdit(item)}
-                    aria-label="Editar tarea"
-                    title="Editar"
-                  >
-                    <EditOutlinedIcon fontSize="small" />
-                  </button>
-                  <button
-                    type="button"
-                    className="btn-card btn-card-danger"
-                    onClick={() => onDelete(item.taskId)}
-                    aria-label="Eliminar tarea"
-                    title="Eliminar"
-                  >
-                    <DeleteForeverOutlinedIcon fontSize="small" />
-                  </button>
-                </div>
-              </footer>
+                  <div className="task-actions">
+                    <button
+                      type="button"
+                      className="btn-card"
+                      onClick={() => onEdit(item)}
+                      aria-label="Editar tarea"
+                      title="Editar"
+                    >
+                      <EditOutlinedIcon fontSize="small" />
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-card btn-card-danger"
+                      onClick={() => onDelete(item.taskId)}
+                      aria-label="Eliminar tarea"
+                      title="Eliminar"
+                    >
+                      <DeleteForeverOutlinedIcon fontSize="small" />
+                    </button>
+                  </div>
+                </footer>
+              )}
             </article>
           );
         })}

@@ -1,4 +1,4 @@
-import { spawn } from "child_process";
+import { spawn, execSync } from "child_process";
 
 const isWin = process.platform === "win32";
 const npmCmd = isWin ? "npm.cmd" : "npm";
@@ -38,16 +38,32 @@ function startProcess(name, colorCode, args) {
   return child;
 }
 
+function killTree(child) {
+  if (!child || !child.pid) return;
+  if (isWin) {
+    try {
+      execSync(`taskkill /pid ${child.pid} /T /F`, { stdio: "ignore" });
+    } catch {
+      // Process may already have exited
+    }
+  } else {
+    child.kill("SIGINT");
+  }
+}
+
 console.log("Iniciando Tasks-Manager en MODO LOCAL (localhost)...");
-console.log("  Backend:  http://localhost:3000 (usa backend/.env.local)");
+console.log("  Backend:  http://localhost:3000 (usa backend/.env.local o backend/.env)");
 console.log("  Frontend: http://localhost:5173 (usa frontend/.env.development)\n");
 
 const backend = startProcess("BACKEND", "36", ["--prefix", "backend", "run", "dev:local"]);
 const frontend = startProcess("FRONTEND", "35", ["--prefix", "frontend", "run", "dev"]);
 
+let shuttingDown = false;
 function shutdown() {
-  backend.kill("SIGINT");
-  frontend.kill("SIGINT");
+  if (shuttingDown) return;
+  shuttingDown = true;
+  killTree(backend);
+  killTree(frontend);
   process.exit(0);
 }
 

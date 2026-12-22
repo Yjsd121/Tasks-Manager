@@ -24,3 +24,17 @@ CREATE TABLE IF NOT EXISTS tasks (
   "Createat" TIMESTAMP NOT NULL DEFAULT NOW(),
   "dueDate" DATE
 );
+
+CREATE TABLE IF NOT EXISTS permissions (
+  "code" VARCHAR(60) PRIMARY KEY,
+  "label" VARCHAR(120) NOT NULL,
+  "module" VARCHAR(60) NOT NULL,
+  "description" TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS role_permissions (
+  "role" VARCHAR(30) NOT NULL,
+  "permission_code" VARCHAR(60) NOT NULL REFERENCES permissions("code") ON DELETE CASCADE,
+  "granted" BOOLEAN NOT NULL DEFAULT FALSE,
+  PRIMARY KEY ("role", "permission_code")
+);

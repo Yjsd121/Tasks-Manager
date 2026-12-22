@@ -1,7 +1,10 @@
 import express from "express";
 import * as controller from "./users.controller.js";
 import upload from "../middlewares/uploads.middleware.js";
-import { requireRole } from "../middlewares/Role.middleware.js";
+import {
+  requireAnyPermission,
+  requirePermission,
+} from "../middlewares/Permission.middleware.js";
 
 const router = express.Router();
 
@@ -9,13 +12,31 @@ const router = express.Router();
 router.get("/Me", controller.gettingMe);
 router.put("/", controller.changeFirstPass);
 
-// Lectura de usuarios (admin y supervisor)
-router.get("/users", requireRole("admin", "supervisor"), controller.getUsers);
-router.get("/userid", requireRole("admin", "supervisor"), controller.getuserIDS);
+// Lectura de usuarios según permisos dinámicos
+router.get("/users", requirePermission("users:read"), controller.getUsers);
+router.get(
+  "/userid",
+  requireAnyPermission("tasks:assign_any", "tasks:read_all", "users:read"),
+  controller.getuserIDS,
+);
 
-// Gestión completa de usuarios (solo admin)
-router.post("/create", requireRole("admin"), upload.single("Img_rute"), controller.createUser);
-router.put("/:id", requireRole("admin"), upload.single("Img_rute"), controller.updateUser);
-router.delete("/:id", requireRole("admin"), controller.deleteUser);
+// Gestión de usuarios según permisos dinámicos
+router.post(
+  "/create",
+  requirePermission("users:create"),
+  upload.single("Img_rute"),
+  controller.createUser,
+);
+router.put(
+  "/:id",
+  requirePermission("users:update"),
+  upload.single("Img_rute"),
+  controller.updateUser,
+);
+router.delete(
+  "/:id",
+  requirePermission("users:delete"),
+  controller.deleteUser,
+);
 
 export default router;

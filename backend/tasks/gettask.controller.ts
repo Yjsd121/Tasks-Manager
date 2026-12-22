@@ -1,16 +1,14 @@
 import type { Request, Response } from "express";
 import * as tasksservice from "./getTasks.service.js";
 import type { TaskInput } from "../models/Task.js";
-import { normalizeRole } from "../middlewares/Role.middleware.js";
+import { roleHasPermission } from "../access/access.service.js";
 
-interface ValidationResult { errors: string[] }
+interface ValidationResult {
+  errors: string[];
+}
 
 const getAuthenticatedUserId = (req: Request): string | null => {
   return typeof req.user?.id === "string" ? req.user.id : null;
-};
-
-const isEmployee = (req: Request): boolean => {
-  return normalizeRole(req.user?.role) === "employee";
 };
 
 const getRouteParam = (req: Request, name: string): string | null => {
@@ -41,12 +39,6 @@ export const gettasks = async (req: Request, res: Response) => {
 
     const data = await tasksservice.gettasks(userId);
 
-    if (data.length === 0) {
-      return res.status(404).json({
-        ok: false,
-        message: "Sin tareas",
-      });
-    }
     return res.status(200).json({
       ok: true,
       data,
@@ -56,6 +48,23 @@ export const gettasks = async (req: Request, res: Response) => {
     return res.status(500).json({
       ok: false,
       message: "Error al obtener tareas",
+    });
+  }
+};
+
+export const getAllTasks = async (_req: Request, res: Response) => {
+  try {
+    const data = await tasksservice.getAllTasks();
+
+    return res.status(200).json({
+      ok: true,
+      data,
+    });
+  } catch (err) {
+    console.log(err);
+    return res.status(500).json({
+      ok: false,
+      message: "Error al obtener todas las tareas",
     });
   }
 };
@@ -71,8 +80,10 @@ export const createtask = async (req: Request, res: Response) => {
       });
     }
 
+    const canAssignAny = await roleHasPermission(req.user?.role, "tasks:assign_any");
     const payload: TaskInput = { ...(req.body as TaskInput) };
-    if (isEmployee(req)) {
+
+    if (!canAssignAny) {
       payload.assignedTo = userId;
     }
 
@@ -125,15 +136,23 @@ export const updatetask = async (req: Request, res: Response) => {
       });
     }
 
+    const [canManageAny, canManageOwn, canAssignAny] = await Promise.all([
+      roleHasPermission(req.user?.role, "tasks:manage_any"),
+      roleHasPermission(req.user?.role, "tasks:manage_own"),
+      roleHasPermission(req.user?.role, "tasks:assign_any"),
+    ]);
+
+    const isOwner = existingTask.assignedTo === userId;
+    if (!canManageAny && !(canManageOwn && isOwner)) {
+      return res.status(403).json({
+        ok: false,
+        message: "No tienes permisos para editar esta tarea",
+      });
+    }
+
     const payload: TaskInput = { ...(req.body as TaskInput) };
-    if (isEmployee(req)) {
-      if (existingTask.assignedTo !== userId) {
-        return res.status(403).json({
-          ok: false,
-          message: "No tienes permisos para editar esta tarea",
-        });
-      }
-      payload.assignedTo = userId;
+    if (!canAssignAny) {
+      payload.assignedTo = existingTask.assignedTo ?? userId;
     }
 
     const task = await tasksservice.updatetask(id, payload);
@@ -192,7 +211,13 @@ export const deletetask = async (req: Request, res: Response) => {
       });
     }
 
-    if (isEmployee(req) && existingTask.assignedTo !== userId) {
+    const [canManageAny, canManageOwn] = await Promise.all([
+      roleHasPermission(req.user?.role, "tasks:manage_any"),
+      roleHasPermission(req.user?.role, "tasks:manage_own"),
+    ]);
+
+    const isOwner = existingTask.assignedTo === userId;
+    if (!canManageAny && !(canManageOwn && isOwner)) {
       return res.status(403).json({
         ok: false,
         message: "No tienes permisos para eliminar esta tarea",

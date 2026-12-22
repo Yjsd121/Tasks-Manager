@@ -5,7 +5,11 @@ import { useNavigate } from "react-router-dom";
 import { Authlogin } from "../service/Auth.service.ts";
 import { Modal } from "@/components/modal/modal.tsx";
 import { ChangePass } from "./ChangePassword.tsx";
-import { getDefaultRouteForRole, useUser } from "@/context/usercontext.tsx";
+import {
+  getDefaultRouteForRole,
+  getDefaultRouteForUser,
+  useUser,
+} from "@/context/usercontext.tsx";
 
 export function Formlogin() {
   const navigate = useNavigate();
@@ -67,7 +71,7 @@ export function Formlogin() {
         setPendingRole(loggedUser.role);
         setfirst(true);
       } else {
-        navigate(getDefaultRouteForRole(loggedUser.role));
+        navigate(getDefaultRouteForUser(loggedUser));
       }
     } catch {
       setErrorMessage("Error de conexión con el servidor");
@@ -79,7 +83,11 @@ export function Formlogin() {
   async function handlePasswordChanged() {
     const updatedUser = await refreshUser();
     setfirst(false);
-    navigate(getDefaultRouteForRole(updatedUser?.role || pendingRole));
+    navigate(
+      updatedUser
+        ? getDefaultRouteForUser(updatedUser)
+        : getDefaultRouteForRole(pendingRole),
+    );
   }
 
   function ShowPassword() {

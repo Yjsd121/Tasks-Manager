@@ -16,11 +16,40 @@ export interface AuthUser {
   lastName: string;
   img: string | null;
   firstLogin: boolean;
+  permissions: string[];
 }
 
 export function normalizeRole(role?: string): string {
   return (role ?? "").trim().toLowerCase();
 }
+
+const FALLBACK_ROLE_PERMISSIONS: Record<string, string[]> = {
+  admin: [
+    "dashboard:view",
+    "users:read",
+    "users:create",
+    "users:update",
+    "users:delete",
+    "tasks:read_own",
+    "tasks:read_all",
+    "tasks:create",
+    "tasks:assign_any",
+    "tasks:manage_own",
+    "tasks:manage_any",
+    "access:manage",
+  ],
+  supervisor: [
+    "dashboard:view",
+    "users:read",
+    "tasks:read_own",
+    "tasks:read_all",
+    "tasks:create",
+    "tasks:assign_any",
+    "tasks:manage_own",
+    "tasks:manage_any",
+  ],
+  employee: ["tasks:read_own", "tasks:create", "tasks:manage_own"],
+};
 
 export function getDefaultRouteForRole(role?: string): string {
   const normalized = normalizeRole(role);
@@ -33,11 +62,29 @@ export function getDefaultRouteForRole(role?: string): string {
   return "/";
 }
 
+export function getDefaultRouteForUser(user: AuthUser): string {
+  const normalized = normalizeRole(user.role);
+  if (normalized === "employee") {
+    return "/tasksview";
+  }
+  if (user.permissions.includes("dashboard:view")) return "/AdminView/Dashboard";
+  if (user.permissions.includes("users:read")) return "/AdminView/User";
+  if (
+    user.permissions.includes("tasks:read_own") ||
+    user.permissions.includes("tasks:read_all")
+  ) {
+    return "/AdminView/Mytasks";
+  }
+  if (user.permissions.includes("access:manage")) return "/AdminView/Access";
+  return "/tasksview";
+}
+
 interface UserContextType {
   user: AuthUser | null;
   loading: boolean;
   refreshUser: () => Promise<AuthUser | null>;
   clearUser: () => void;
+  hasPermission: (code: string) => boolean;
 }
 
 const UserContext = createContext<UserContextType | null>(null);
@@ -66,6 +113,7 @@ export const UserProvider: React.FC<Props> = ({ children }) => {
         return null;
       }
 
+      const normalizedRole = normalizeRole(raw.Role);
       const mapped: AuthUser = {
         id: raw.Client_id,
         email: raw.User_email,
@@ -74,6 +122,9 @@ export const UserProvider: React.FC<Props> = ({ children }) => {
         lastName: raw.User_lastnames,
         img: raw.Img_rute ?? null,
         firstLogin: Boolean(raw.first_login),
+        permissions: Array.isArray(raw.permissions)
+          ? raw.permissions
+          : (FALLBACK_ROLE_PERMISSIONS[normalizedRole] ?? []),
       };
 
       setUser(mapped);
@@ -103,6 +154,14 @@ export const UserProvider: React.FC<Props> = ({ children }) => {
     window.localStorage.clear();
   }, []);
 
+  const hasPermission = useCallback(
+    (code: string): boolean => {
+      if (!user) return false;
+      return user.permissions.includes(code);
+    },
+    [user],
+  );
+
   useEffect(() => {
     void refreshUser();
   }, [refreshUser]);
@@ -114,6 +173,7 @@ export const UserProvider: React.FC<Props> = ({ children }) => {
         loading,
         refreshUser,
         clearUser,
+        hasPermission,
       }}
     >
       {children}

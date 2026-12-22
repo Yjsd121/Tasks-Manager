@@ -16,29 +16,46 @@ export interface TaskRow {
   description?: string;
   createdBy?: string;
   assignedTo?: string;
+  assignedName?: string;
   createdAt?: Date;
   dueDate?: Date | string;
 }
 
-interface ValidationResult { errors: string[] }
+interface ValidationResult {
+  errors: string[];
+}
 
 const taskSelect = `
-  "id",
-  "Task_id" AS "taskId",
-  "title",
-  "priority",
-  "Status" AS "status",
-  "Description" AS "description",
-  "Createdby" AS "createdBy",
-  "Assignedto" AS "assignedTo",
-  "Createat" AS "createdAt",
-  "dueDate"
+  t."id",
+  t."Task_id" AS "taskId",
+  t."title",
+  t."priority",
+  t."Status" AS "status",
+  t."Description" AS "description",
+  t."Createdby" AS "createdBy",
+  t."Assignedto" AS "assignedTo",
+  TRIM(CONCAT(COALESCE(u."User_names", ''), ' ', COALESCE(u."User_lastnames", ''))) AS "assignedName",
+  t."Createat" AS "createdAt",
+  t."dueDate"
 `;
 
-export const gettasks = async (createdBy: string): Promise<TaskRow[]> => {
+export const gettasks = async (assignedTo: string): Promise<TaskRow[]> => {
   return await Query<TaskRow>(
-    `SELECT ${taskSelect} FROM tasks WHERE "Assignedto" = $1`,
-    [createdBy],
+    `SELECT ${taskSelect}
+     FROM tasks t
+     LEFT JOIN users u ON u."Client_id" = t."Assignedto"
+     WHERE t."Assignedto" = $1
+     ORDER BY t."Createat" DESC`,
+    [assignedTo],
+  );
+};
+
+export const getAllTasks = async (): Promise<TaskRow[]> => {
+  return await Query<TaskRow>(
+    `SELECT ${taskSelect}
+     FROM tasks t
+     LEFT JOIN users u ON u."Client_id" = t."Assignedto"
+     ORDER BY t."Createat" DESC`,
   );
 };
 
@@ -103,13 +120,18 @@ export const deletetask = async (id: string): Promise<boolean> => {
   return rows.length > 0;
 };
 
-export const gettaskbyid = async (id: string | null): Promise<TaskRow | null> => {
+export const gettaskbyid = async (
+  id: string | null,
+): Promise<TaskRow | null> => {
   if (!id) {
     return null;
   }
 
   const rows = await Query<TaskRow>(
-    `SELECT ${taskSelect} FROM tasks WHERE "Task_id" = $1`,
+    `SELECT ${taskSelect}
+     FROM tasks t
+     LEFT JOIN users u ON u."Client_id" = t."Assignedto"
+     WHERE t."Task_id" = $1`,
     [id],
   );
 
@@ -156,7 +178,11 @@ export const TotalTask = async (): Promise<Record<string, unknown>[]> => {
 };
 
 export const TasksUser = async (): Promise<Record<string, unknown>[]> => {
-  const result = await Query<{ name?: string; assignedTo: string; Total: number }>(`
+  const result = await Query<{
+    name?: string;
+    assignedTo: string;
+    Total: number;
+  }>(`
     SELECT
       COUNT(t."id") AS "Total",
       t."Assignedto" AS "assignedTo",

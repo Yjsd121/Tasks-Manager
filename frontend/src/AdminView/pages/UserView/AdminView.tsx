@@ -8,13 +8,15 @@ import { AddUserForm } from "../../forms/Adduser";
 
 import { type User } from "../../../type";
 import { API_URL } from "@/service/Api";
-import { normalizeRole, useUser } from "@/context/usercontext";
+import { useUser } from "@/context/usercontext";
 
 export function AdminView() {
   const [data, setdata] = useState<User[]>([]);
   const navigate = useNavigate();
-  const { user, clearUser } = useUser();
-  const isAdmin = normalizeRole(user?.role) === "admin";
+  const { clearUser, hasPermission } = useUser();
+  const canCreate = hasPermission("users:create");
+  const canEdit = hasPermission("users:update");
+  const canDelete = hasPermission("users:delete");
 
   const [editData, setEdit] = useState<User | null>(null);
 
@@ -120,7 +122,7 @@ export function AdminView() {
             <p>{totalusers} usuarios registrados</p>
           </div>
 
-          {isAdmin && (
+          {canCreate && (
             <button
               onClick={() => {
                 setshow(true);
@@ -135,13 +137,14 @@ export function AdminView() {
         <section className="table-section">
           <UsersTable
             users={data}
-            canManage={isAdmin}
+            canEdit={canEdit}
+            canDelete={canDelete}
             onEdit={OpenEditmodal}
             onDelete={deleteUser}
           />
         </section>
 
-        {isAdmin && show && (
+        {(canCreate || canEdit) && show && (
           <Modal>
             <AddUserForm
               user={editData}
