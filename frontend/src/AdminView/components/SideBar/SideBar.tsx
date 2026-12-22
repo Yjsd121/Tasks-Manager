@@ -1,26 +1,78 @@
-import { NavLink, useNavigate } from 'react-router-dom'
-import './SideBar.css'
-import LoginOutlinedIcon from '@mui/icons-material/LoginOutlined'
-import { Logout } from '@/utils/Logout'
+import { NavLink, useNavigate } from "react-router-dom";
+import "./SideBar.css";
+import LogoutOutlinedIcon from "@mui/icons-material/LogoutOutlined";
+import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
+import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
+import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
+import PeopleOutlineOutlinedIcon from "@mui/icons-material/PeopleOutlineOutlined";
+import AssignmentOutlinedIcon from "@mui/icons-material/AssignmentOutlined";
+import { Logout } from "@/utils/Logout";
+import { useUser } from "@/context/usercontext";
+import { useTheme } from "@/context/ThemeContext";
 
 export function SideBar() {
-  const navigate = useNavigate()
+  const navigate = useNavigate();
+  const { clearUser } = useUser();
+  const { theme, toggleTheme } = useTheme();
+  const isDark = theme === "dark";
+
   return (
-    <aside className='sidebar'>
-      <div className='sidebar-header'>
-        <img className='icon' src='/TasksIcon.png' alt='Logo' />
+    <aside className="sidebar">
+      <div className="sidebar-header">
+        <img className="icon" src="/TasksIcon.png" alt="Logo" />
         <h3>Task Manager</h3>
       </div>
 
-      <nav className='sidebar-nav'>
-        <NavLink to='/AdminView/Dashboard'><h3>Statistics</h3></NavLink>
-        <NavLink to='/AdminView/User'><h3>User</h3></NavLink>
-        <NavLink to='/AdminView/Mytasks'><h3>Mytasks</h3></NavLink>
+      <div className="sidebar-theme">
+        <button
+          type="button"
+          className="theme-toggle-btn"
+          onClick={toggleTheme}
+          aria-label={isDark ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
+        >
+          <span className="theme-toggle-info">
+            {isDark ? (
+              <LightModeOutlinedIcon fontSize="small" />
+            ) : (
+              <DarkModeOutlinedIcon fontSize="small" />
+            )}
+            <span className="theme-toggle-label">
+              {isDark ? "Modo claro" : "Modo oscuro"}
+            </span>
+          </span>
+          <span className={`theme-pill ${isDark ? "is-dark" : ""}`}>
+            <span className="theme-pill-thumb" />
+          </span>
+        </button>
+      </div>
+
+      <nav className="sidebar-nav">
+        <NavLink to="/AdminView/Dashboard">
+          <DashboardOutlinedIcon fontSize="small" />
+          <span>Statistics</span>
+        </NavLink>
+        <NavLink to="/AdminView/User">
+          <PeopleOutlineOutlinedIcon fontSize="small" />
+          <span>Users</span>
+        </NavLink>
+        <NavLink to="/AdminView/Mytasks">
+          <AssignmentOutlinedIcon fontSize="small" />
+          <span>My Tasks</span>
+        </NavLink>
       </nav>
 
-      <div className='sidebar-footer'>
-        <button onClick={() => { Logout(navigate) }} className='btn-logout'><LoginOutlinedIcon />Logout</button>
+      <div className="sidebar-footer">
+        <button
+          type="button"
+          onClick={() => {
+            void Logout(navigate, clearUser);
+          }}
+          className="btn-logout"
+        >
+          <LogoutOutlinedIcon fontSize="small" />
+          <span>Logout</span>
+        </button>
       </div>
     </aside>
-  )
+  );
 }

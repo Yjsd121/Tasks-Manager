@@ -8,7 +8,7 @@ export const TasksInfo = async (
       COUNT(t.id) AS total,
       COALESCE(SUM(CASE WHEN t."Status" = 'pending' THEN 1 ELSE 0 END), 0) AS "T_pending",
       COALESCE(SUM(CASE WHEN t."Status" = 'completed' THEN 1 ELSE 0 END), 0) AS "T_completed",
-      COALESCE(SUM(CASE WHEN t."Status" = 'in progress' THEN 1 ELSE 0 END), 0) AS "T_inprogress"
+      COALESCE(SUM(CASE WHEN t."Status" = 'in process' THEN 1 ELSE 0 END), 0) AS "T_inprogress"
     FROM tasks t
     WHERE t."Assignedto" = $1
   `, [name]);

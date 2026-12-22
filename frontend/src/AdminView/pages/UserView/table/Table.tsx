@@ -4,11 +4,17 @@ import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 
 interface Props {
   users: listUser;
+  canManage: boolean;
   onEdit: (user: User) => void;
   onDelete: (id: string) => void;
 }
 
-export const UsersTable: React.FC<Props> = ({ users, onEdit, onDelete }) => {
+export const UsersTable: React.FC<Props> = ({
+  users,
+  canManage,
+  onEdit,
+  onDelete,
+}) => {
   return (
     <section className="table-container ">
       <table className="users-table CardStyle">
@@ -19,7 +25,7 @@ export const UsersTable: React.FC<Props> = ({ users, onEdit, onDelete }) => {
             <th>Asigned</th>
             <th>Completed</th>
             <th>Progress</th>
-            <th>Acction</th>
+            {canManage && <th>Acction</th>}
           </tr>
         </thead>
 
@@ -55,39 +61,42 @@ export const UsersTable: React.FC<Props> = ({ users, onEdit, onDelete }) => {
                           width: `${progress}%`,
                           backgroundColor:
                             progress < 30
-                              ? "red"
-                              : progress > 30 && progress < 60
-                                ? "orange"
-                                : "green",
+                              ? "var(--danger)"
+                              : progress < 60
+                                ? "var(--warning)"
+                                : "var(--success)",
                         }}
                       />
                     </div>
                     {progress}%
                   </div>
                 </td>
-                <td
-                  style={{
-                    display: "flex",
-                    gap: ".5rem",
-                  }}
-                >
-                  <button
-                    className="btn-card"
-                    onClick={() => {
-                      onEdit(user);
+                {canManage && (
+                  <td
+                    style={{
+                      display: "flex",
+                      gap: ".5rem",
                     }}
                   >
-                    <EditOutlinedIcon />
-                  </button>
-                  <button
-                    className="btn-card"
-                    onClick={() => {
-                      onDelete(user.Client_id);
-                    }}
-                  >
-                    <DeleteForeverOutlinedIcon />
-                  </button>
-                </td>
+                    <button
+                      className="btn-card"
+                      onClick={() => {
+                        onEdit(user);
+                      }}
+                    >
+                      <EditOutlinedIcon />
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-card btn-card-danger"
+                      onClick={() => {
+                        onDelete(user.Client_id);
+                      }}
+                    >
+                      <DeleteForeverOutlinedIcon fontSize="small" />
+                    </button>
+                  </td>
+                )}
               </tr>
             );
           })}

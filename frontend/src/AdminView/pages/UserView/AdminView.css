@@ -1,24 +1,27 @@
 .AdminView-container {
   display: flex;
   min-height: 100vh;
-  background-color: #f4f5fb;
+  background-color: var(--bg-page);
 }
 
 .admin-content {
   flex: 1;
-  padding: 0 24px;
+  width: auto;
+  min-width: 0;
+  padding: 24px 28px;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 20px;
+  box-sizing: border-box;
 }
 
 .header-card {
-  border-radius: 18px;
-  padding: 24px 32px;
-  margin-top: 20px;
+  border-radius: 14px;
+  padding: 20px 24px;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 16px;
 }
 
 .title {
@@ -28,133 +31,130 @@
 
 .title h2 {
   margin: 0;
-  font-size: 2rem;
+  font-family: "Outfit", "Inter", sans-serif;
+  font-size: 1.6rem;
   font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
 }
 
 .title p {
-  margin-top: 6px;
-  color: #7c8599;
+  margin-top: 4px;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
 }
 
 .btn-add-user {
-  width: 165px;
-  height: 44px;
+  padding: 0 18px;
+  height: 40px;
   border: none;
-  border-radius: 12px;
-  background-color: #7b7fcb;
-  color: white;
+  border-radius: 10px;
+  background-color: var(--accent);
+  color: var(--accent-text);
+  font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all .3s ease;
-  box-shadow: 0 3px 0 rgba(114, 117, 189, .8);
+  transition: background-color 0.18s ease, transform 0.15s ease;
 }
 
 .btn-add-user:hover {
-  background-color: #6a6eba;
+  background-color: var(--accent-hover);
 }
 
 .btn-add-user:active {
-  transform: translateY(3px);
-  box-shadow: none;
+  transform: scale(0.98);
 }
 
-.stats-section {
+.stats-section,
+.table-section,
+.table-container {
   width: 100%;
-}
-
-.table-section {
-  width: 100%;
+  overflow-x: auto;
 }
 
 .users-table {
   width: 100%;
   border-collapse: collapse;
-  border-radius: 18px;
+  border-radius: 14px;
   overflow: hidden;
 }
 
 .users-table thead {
-  background: #f5f6fa;
+  background: var(--bg-surface-subtle);
 }
 
 .users-table th {
   text-align: left;
-  padding: 18px;
-  font-size: .8rem;
+  padding: 14px 18px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #64748b;
+  color: var(--text-secondary);
 }
 
 .users-table td {
-  padding: 18px;
-  border-top: 1px solid #e2e8f0;
+  padding: 14px 18px;
+  border-top: 1px solid var(--border-color);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+}
+
+.users-table tbody tr {
+  transition: background-color 0.15s ease;
 }
 
 .users-table tbody tr:hover {
-  background: #fafbfc;
+  background: var(--bg-surface-subtle);
 }
 
 .role {
-  padding: 5px 12px;
-  border-radius: 20px;
-  font-size: .8rem;
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: capitalize;
 }
 
 .role.admin {
-  background: #f3e8ff;
-  color: #9333ea;
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
-.role.Employee {
-  background: #dbeafe;
-  color: #2563eb;
+.role.Employee,
+.role.employee {
+  background: var(--info-soft);
+  color: var(--info);
 }
 
 .role.supervisor {
-  background: #c1f7f0c5;
-  color: #01adc4;
+  background: var(--success-soft);
+  color: var(--success);
 }
 
 .progress-container {
   width: 100%;
-  height: 8px;
-  background: #dadada;
-  border-radius: 10px;
+  height: 7px;
+  background: var(--bg-surface-subtle);
+  border-radius: 999px;
   overflow: hidden;
 }
 
 .progress-bar {
   height: 100%;
-  border-radius: 10px;
-}
-
-.btn-table {
-  padding: 6px 10px;
-  border: none;
-  border-radius: 8px;
-  background-color: #cfd1d4;
-  cursor: pointer;
-  transition: all .3s ease;
-}
-
-.btn-table:hover {
-  background-color: #bfc3c8;
-}
-
-.btn-table:active {
-  transform: scale(1.1);
+  border-radius: 999px;
+  transition: width 0.25s ease;
 }
 
 @media (max-width: 900px) {
   .admin-content {
-    padding: 16px;
+    padding: 16px 16px 80px;
   }
 
   .header-card {
     flex-direction: column;
     align-items: flex-start;
-    gap: 16px;
   }
 
   .btn-add-user {
@@ -164,24 +164,20 @@
 
 .upload-image {
   width: 100%;
-  height: 56px;
-
+  height: 48px;
   display: flex;
   align-items: center;
   justify-content: center;
-
-  border: 1px solid #d9d9e3;
-  border-radius: 12px;
-
-  background: #fff;
+  border: 1px dashed var(--border-strong);
+  border-radius: 10px;
+  background: var(--bg-surface-subtle);
   cursor: pointer;
-
-  transition: .25s;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .upload-image:hover {
-  border-color: #635bff;
-  background: #f7f7ff;
+  border-color: var(--accent);
+  background: var(--accent-soft);
 }
 
 .upload-image input {
@@ -189,12 +185,15 @@
 }
 
 .upload-image span {
-  font-size: 15px;
+  font-size: 0.88rem;
   font-weight: 500;
-  color: #666;
+  color: var(--text-secondary);
 }
 
 .profile-preview {
-  width: 60px;
-  height: 50px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--border-color);
 }

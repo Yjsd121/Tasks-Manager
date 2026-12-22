@@ -7,6 +7,8 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "tsx server.ts",
     "dev:ts": "tsx watch server.ts",
+    "dev:local": "tsx watch server.ts --local",
+    "db:init": "tsx scripts/init-local-db.ts --local",
     "typecheck": "tsc --noEmit",
     "lint": "eslint ."
   },

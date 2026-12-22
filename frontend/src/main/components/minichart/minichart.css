@@ -1,25 +1,39 @@
 .minichart-container {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 250px));
-  justify-content: center;
-  gap: 1.5rem;
-  padding: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  padding: 24px 32px 0;
+  max-width: 1320px;
+  margin: 0 auto;
+  width: 100%;
 }
 
 .chart {
-  background-color: white;
-  padding: 10px;
-  border-radius: 10px;
+  background-color: var(--bg-surface);
+  border-top: 3px solid var(--accent);
+  padding: 18px 20px;
+  border-radius: 14px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  align-items: center;
+  gap: 6px;
 }
 
-.chart h3 {
-  border-bottom: solid 2px rgb(209, 205, 205);
+.chart-label {
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--text-secondary);
 }
 
-.chart p {
-  font-size: 1.7rem;
+.chart-value {
+  font-family: "Outfit", "Inter", sans-serif;
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+@media (max-width: 768px) {
+  .minichart-container {
+    padding: 16px 16px 0;
+    grid-template-columns: repeat(2, 1fr);
+  }
 }

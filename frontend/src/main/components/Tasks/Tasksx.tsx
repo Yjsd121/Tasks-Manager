@@ -9,6 +9,7 @@ import { useNavigate } from "react-router-dom";
 
 import { type ListTasks, type Task } from "../../../type";
 import { API_URL } from "@/service/Api";
+import { useUser } from "@/context/usercontext";
 
 export function Tasksx() {
   const [filter, setFilter] = useState("all");
@@ -21,8 +22,8 @@ export function Tasksx() {
 
   const hastask = Tasksdata?.length > 0;
 
-
   const navigate = useNavigate();
+  const { clearUser } = useUser();
 
   async function gettasks() {
     try {
@@ -30,14 +31,14 @@ export function Tasksx() {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
-          },
+        },
         credentials: "include",
       });
 
       if (!response.ok) {
-        if (response.statusText === "Unauthorized") {
+        if (response.status === 401 || response.statusText === "Unauthorized") {
+          clearUser();
           navigate("/");
-          window.localStorage.clear();
         }
         throw new Error("Error fetching tasks");
       }
@@ -58,7 +59,7 @@ export function Tasksx() {
         method: isEditing ? "PUT" : "POST",
         headers: {
           "Content-Type": "application/json",
-          },
+        },
         credentials: "include",
         body: JSON.stringify(taskData),
       },
@@ -91,15 +92,15 @@ export function Tasksx() {
       method: "DELETE",
       headers: {
         "Content-Type": "application/json",
-        },
-        credentials: "include",
+      },
+      credentials: "include",
     });
 
     if (!response.ok) {
       throw new Error("Error deleting task");
     }
 
-    setdata((prevTasks) => prevTasks.filter((task: Task) => task.id !== id));
+    setdata((prevTasks) => prevTasks.filter((task: Task) => task.taskId !== id));
   }
 
   function openEditModal(task: Task) {
@@ -136,7 +137,7 @@ export function Tasksx() {
   };
 
   return (
-    <div style={{width:'100%'}}>
+    <div style={{ width: "100%" }}>
       <Searchfilters
         showmodal={showmodal}
         setshow={(value: boolean) => {

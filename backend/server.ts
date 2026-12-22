@@ -1,4 +1,4 @@
-import "dotenv/config";
+import "./utils/loadEnv.js";
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
@@ -14,7 +14,8 @@ import DashboardRoutes from "./charts/Dashboard/Dashboard.routes.js";
 import { connectDB } from "./utils/bdConnection.js";
 
 const app = express();
-const port = 3000;
+app.set("trust proxy", 1);
+const port = Number(process.env.PORT) || 3000;
 
 void connectDB();
 

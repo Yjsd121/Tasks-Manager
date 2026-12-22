@@ -1,5 +1,7 @@
 import DeleteForeverOutlinedIcon from "@mui/icons-material/DeleteForeverOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
+import CalendarTodayOutlinedIcon from "@mui/icons-material/CalendarTodayOutlined";
+import EventOutlinedIcon from "@mui/icons-material/EventOutlined";
 import { getcolor } from "@/static/getcolor";
 import Box from "@mui/material/Box";
 import InputLabel from "@mui/material/InputLabel";
@@ -17,6 +19,12 @@ interface Props {
   handlechange: (id: string, status: Task["status"]) => void;
 }
 
+const STATUS_META: Record<string, { label: string; className: string }> = {
+  pending: { label: "Pending", className: "status-pending" },
+  "in process": { label: "In Process", className: "status-inprocess" },
+  completed: { label: "Completed", className: "status-completed" },
+};
+
 export const Tasksmap: React.FC<Props> = ({
   tasks,
   onDelete,
@@ -25,131 +33,121 @@ export const Tasksmap: React.FC<Props> = ({
   handlechange,
 }) => {
   const formatDate = (date: string) => {
-    return new Date(date).toLocaleDateString("es-ES");
+    if (!date) return "—";
+    return new Date(date).toLocaleDateString("es-ES", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
   };
+
+  const filteredTasks = tasks.filter(
+    (item) =>
+      (item != null && item.status === filter) ||
+      (item != null && filter === "all"),
+  );
 
   return (
     <section className="Tasks-container">
-      <div className="Block CardStyle">
-        {tasks
-          .filter((item) => {
-            return (
-              (item != null && item.status === filter) ||
-              (item != null && filter === "all")
-            );
-          })
-          .map((item) => {
-            const bg = getcolor(item.priority);
+      <div className="Block">
+        {filteredTasks.map((item) => {
+          const priorityStyle = getcolor(item.priority);
+          const statusMeta = STATUS_META[item.status] || {
+            label: item.status,
+            className: "status-pending",
+          };
 
-            return (
-              <section
-                className={
-                  item.status === "in process"
-                    ? "task-card inprocess"
-                    : item.status === "completed"
-                      ? "task-card completed"
-                      : "task-card"
-                }
-                key={item.id}
-                style={{
-                  boxShadow: `2px 5px 0px 3px ${bg.shadow}`,
-                }}
-              >
-                <div
-                  className="status"
+          return (
+            <article
+              className={`task-card ${
+                item.status === "completed" ? "completed" : ""
+              }`}
+              key={item.taskId || item.id}
+              style={{
+                borderLeftColor: priorityStyle.accent,
+              }}
+            >
+              <header className="task-card-header">
+                <span className={`status-pill ${statusMeta.className}`}>
+                  <span className="status-dot" />
+                  {statusMeta.label}
+                </span>
+
+                <span
+                  className="priority-pill"
                   style={{
-                    background: bg.bgTitle,
+                    backgroundColor: priorityStyle.badgeBg,
+                    color: priorityStyle.badgeText,
                   }}
                 >
-                  <h2>{item.status}</h2>
+                  {priorityStyle.label}
+                </span>
+              </header>
+
+              <div className="tasks">
+                <h3 className="task-title">{item.title}</h3>
+                <p className="task-description">{item.description}</p>
+
+                <div className="task-dates">
+                  <span className="date-chip" title="Fecha de creación">
+                    <CalendarTodayOutlinedIcon sx={{ fontSize: 14 }} />
+                    {formatDate(item.createdAt)}
+                  </span>
+                  <span className="date-chip date-due" title="Fecha límite">
+                    <EventOutlinedIcon sx={{ fontSize: 14 }} />
+                    {formatDate(item.dueDate)}
+                  </span>
+                </div>
+              </div>
+
+              <footer className="btns">
+                <div className="check">
+                  <Box sx={{ minWidth: 130 }}>
+                    <FormControl fullWidth size="small">
+                      <InputLabel>Status</InputLabel>
+                      <Select
+                        name="status"
+                        value={item.status}
+                        label="Status"
+                        onChange={(e) => {
+                          handlechange(
+                            item.taskId!,
+                            e.target.value as Task["status"],
+                          );
+                        }}
+                      >
+                        <MenuItem value="pending">Pending</MenuItem>
+                        <MenuItem value="in process">In Process</MenuItem>
+                        <MenuItem value="completed">Completed</MenuItem>
+                      </Select>
+                    </FormControl>
+                  </Box>
                 </div>
 
-                <div
-                  className="tasks"
-                  style={{
-                    background: bg.bgcard,
-                  }}
-                >
-                  <div>
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: ".3rem",
-                      }}
-                    >
-                      <h3>Title: </h3>
-                      <p>{item.title}</p>
-                    </div>
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: ".3rem",
-                      }}
-                    >
-                      <h3> Priority: </h3>
-                      <p>{item.priority}</p>
-                    </div>
-                  </div>
-
-                  <p>Description: </p>
-                  <p>{item.description}</p>
-                  <p className="date">
-                    created at: {formatDate(item.createdAt)}
-                  </p>
-                  <p className="date">Due date: {formatDate(item.dueDate)}</p>
-                </div>
-
-                <div
-                  className="btns"
-                  style={{
-                    background: bg.bgcard,
-                  }}
-                >
-                  <div className="check">
-                    <Box sx={{ minWidth: 120 }}>
-                      <FormControl fullWidth>
-                        <InputLabel>Status</InputLabel>
-
-                        <Select
-                          name="status"
-                          value={item.status}
-                          label="Status"
-                          onChange={(e) => {
-                            handlechange(
-                              item.taskId!,
-                              e.target.value as Task["status"],
-                            );
-                          }}
-                        >
-                          <MenuItem value="pending">Pending</MenuItem>
-                          <MenuItem value="in process">in-Process</MenuItem>
-                          <MenuItem value="completed">Completed</MenuItem>
-                        </Select>
-                      </FormControl>
-                    </Box>
-                  </div>
-                  <div
-                    style={{
-                      display: "flex",
-                      gap: "1rem",
-                    }}
+                <div className="task-actions">
+                  <button
+                    type="button"
+                    className="btn-card"
+                    onClick={() => onEdit(item)}
+                    aria-label="Editar tarea"
+                    title="Editar"
                   >
-                    <button className="btn-card" onClick={() => onEdit(item)}>
-                      <EditOutlinedIcon />
-                    </button>
-                    <button
-                      className="btn-card"
-                      onClick={() => onDelete(item.id)}
-                    >
-                      <DeleteForeverOutlinedIcon />
-                    </button>
-                  </div>
+                    <EditOutlinedIcon fontSize="small" />
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-card btn-card-danger"
+                    onClick={() => onDelete(item.taskId)}
+                    aria-label="Eliminar tarea"
+                    title="Eliminar"
+                  >
+                    <DeleteForeverOutlinedIcon fontSize="small" />
+                  </button>
                 </div>
-              </section>
-            );
-          })}
+              </footer>
+            </article>
+          );
+        })}
       </div>
     </section>
   );

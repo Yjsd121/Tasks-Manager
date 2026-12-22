@@ -97,7 +97,7 @@ export const updatetask = async (
 
 export const deletetask = async (id: string): Promise<boolean> => {
   const rows = await Query<TaskRow>(
-    'DELETE FROM tasks WHERE "id" = $1 RETURNING "id"',
+    'DELETE FROM tasks WHERE "Task_id" = $1 RETURNING "Task_id"',
     [id],
   );
   return rows.length > 0;

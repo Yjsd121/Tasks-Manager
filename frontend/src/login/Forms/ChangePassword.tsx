@@ -1,13 +1,22 @@
 import { useState } from "react";
 import { changefirstPass } from "../service/Auth.service";
 
-export const ChangePass = () => {
+interface ChangePassProps {
+  onSuccess?: () => void;
+}
+
+export const ChangePass: React.FC<ChangePassProps> = ({ onSuccess }) => {
   const [showpass, setshowpass] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
   const [formData, setformData] = useState({
     Password: "",
     confirmPass: "",
   });
-  const SamePass = formData.Password === formData.confirmPass;
+
+  const hasPassword = formData.Password.trim().length > 0;
+  const SamePass = hasPassword && formData.Password === formData.confirmPass;
+
   function ShowPassword() {
     setshowpass(!showpass);
   }
@@ -17,16 +26,32 @@ export const ChangePass = () => {
       ...formData,
       [e.target.name]: e.target.value,
     });
+    if (errorMessage) setErrorMessage("");
   }
 
-  async function handlesubmit(e: React.SubmitEvent) {
+  async function handlesubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const userString = window.localStorage.getItem("user");
-    const user = userString ? JSON.parse(userString) : null;
+    if (!SamePass) {
+      setErrorMessage("Las contraseñas deben coincidir y no estar vacías");
+      return;
+    }
 
-    if (user === null) return;
+    setIsLoading(true);
+    setErrorMessage("");
+    try {
+      const response = await changefirstPass(formData);
+      if (!response.ok) {
+        const data = await response.json().catch(() => null);
+        setErrorMessage(data?.message || "No se pudo actualizar la contraseña");
+        return;
+      }
 
-    changefirstPass(formData);
+      onSuccess?.();
+    } catch {
+      setErrorMessage("Error de conexión con el servidor");
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   return (
@@ -46,6 +71,7 @@ export const ChangePass = () => {
             name="Password"
             onChange={handlechange}
             value={formData.Password}
+            required
           />
         </div>
 
@@ -58,8 +84,14 @@ export const ChangePass = () => {
             name="confirmPass"
             onChange={handlechange}
             value={formData.confirmPass}
+            required
           />
         </div>
+        {errorMessage && (
+          <p className="wrongpass" style={{ color: "red", textAlign: "center", marginTop: "10px" }}>
+            {errorMessage}
+          </p>
+        )}
       </section>
 
       <div
@@ -70,18 +102,22 @@ export const ChangePass = () => {
           gap: ".5rem",
         }}
       >
-        <input type="checkbox" id="pass" onChange={ShowPassword} />
-        Show password
+        <input type="checkbox" id="change-pass-toggle" onChange={ShowPassword} />
+        <label htmlFor="change-pass-toggle" style={{ margin: 0, cursor: "pointer" }}>
+          Show password
+        </label>
       </div>
 
-      {SamePass ? (
-        <div className="Same">Same</div>
-      ) : (
-        <div className="NotSame">Not Same</div>
+      {hasPassword && (
+        SamePass ? (
+          <div className="Same">Same</div>
+        ) : (
+          <div className="NotSame">Not Same</div>
+        )
       )}
 
-      <button type="submit" disabled={!SamePass} className="primary-button">
-        Confirm
+      <button type="submit" disabled={!SamePass || isLoading} className="primary-button">
+        {isLoading ? "Updating..." : "Confirm"}
       </button>
     </form>
   );

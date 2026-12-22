@@ -1,4 +1,5 @@
 import type { BarTotal, ListBar } from "@/type";
+import { useTheme } from "@/context/ThemeContext";
 import {
   BarChart,
   Bar,
@@ -11,22 +12,22 @@ import {
 } from "recharts";
 
 const DEFAULT_COLORS = [
-  "#3B82F6",
-  "#f0da13",
-  "#22C55E",
-  "#7C3AED",
-  "#EF4444",
-  "#06B6D4",
+  "#6366f1",
+  "#f59e0b",
+  "#10b981",
+  "#8b5cf6",
+  "#ef4444",
+  "#06b6d4",
 ];
 
 const STATUS_COLORS: Record<string, string> = {
-  pending: "#faa512",
-  "in process": "#7C3AED",
-  completed: "#22C55E",
-  cancelled: "#EF4444",
-  low: "#22C55E",
-  medium: "#F59E0B",
-  high: "#EF4444",
+  pending: "#f59e0b",
+  "in process": "#8b5cf6",
+  completed: "#10b981",
+  cancelled: "#ef4444",
+  low: "#10b981",
+  medium: "#f59e0b",
+  high: "#ef4444",
 };
 
 function getKeys(data: BarTotal[]): {
@@ -46,29 +47,55 @@ interface Pops {
 }
 
 export const MyChart: React.FC<Pops> = ({ data }) => {
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
+
   if (!data || data.length === 0) {
-    return <p>No data available.</p>;
+    return <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem" }}>No data available.</p>;
   }
 
   const { labelKey, valueKey } = getKeys(data);
 
   return (
-    <ResponsiveContainer width="100%" height={300}>
+    <ResponsiveContainer width="100%" height={280}>
       <BarChart
         data={data}
         margin={{
-          top: 20,
-          right: 20,
-          left: 10,
-          bottom: 5,
+          top: 16,
+          right: 16,
+          left: 0,
+          bottom: 4,
         }}
       >
-        <CartesianGrid stroke="#E5E7EB" strokeDasharray="4 4" />
-        <XAxis dataKey={labelKey} />
-        <YAxis allowDecimals={false} />
-        <Tooltip />
+        <CartesianGrid
+          stroke={isDark ? "#1f2937" : "#e2e8f0"}
+          strokeDasharray="3 3"
+          vertical={false}
+        />
+        <XAxis
+          dataKey={labelKey}
+          tick={{ fill: isDark ? "#94a3b8" : "#475569", fontSize: 12 }}
+          axisLine={{ stroke: isDark ? "#1f2937" : "#e2e8f0" }}
+          tickLine={false}
+        />
+        <YAxis
+          allowDecimals={false}
+          tick={{ fill: isDark ? "#94a3b8" : "#475569", fontSize: 12 }}
+          axisLine={false}
+          tickLine={false}
+        />
+        <Tooltip
+          cursor={{ fill: isDark ? "rgba(148, 163, 184, 0.08)" : "rgba(15, 23, 42, 0.04)" }}
+          contentStyle={{
+            backgroundColor: isDark ? "#111827" : "#ffffff",
+            border: `1px solid ${isDark ? "#334155" : "#e2e8f0"}`,
+            borderRadius: "10px",
+            color: isDark ? "#f1f5f9" : "#0f172a",
+            fontSize: "0.85rem",
+          }}
+        />
 
-        <Bar dataKey={valueKey} radius={[8, 8, 0, 0]} barSize={60}>
+        <Bar dataKey={valueKey} radius={[8, 8, 0, 0]} barSize={48}>
           {data.map((entry, index) => {
             const value = String(entry[labelKey]).toLowerCase();
 

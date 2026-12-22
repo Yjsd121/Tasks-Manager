@@ -2,12 +2,14 @@ import MailOutlineOutlinedIcon from "@mui/icons-material/MailOutlineOutlined";
 import VpnKeyOutlinedIcon from "@mui/icons-material/VpnKeyOutlined";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Authlogin, GetMe } from "../service/Auth.service.ts";
+import { Authlogin } from "../service/Auth.service.ts";
 import { Modal } from "@/components/modal/modal.tsx";
 import { ChangePass } from "./ChangePassword.tsx";
+import { getDefaultRouteForRole, useUser } from "@/context/usercontext.tsx";
 
 export function Formlogin() {
   const navigate = useNavigate();
+  const { refreshUser } = useUser();
 
   const [showpass, setshowpass] = useState(false);
   // Estado para manejar mensajes de error genéricos del servidor
@@ -15,6 +17,7 @@ export function Formlogin() {
   // Estado de carga para mejorar la UX y prevenir múltiples clicks
   const [isLoading, setIsLoading] = useState(false);
   const [firstlogin, setfirst] = useState(false);
+  const [pendingRole, setPendingRole] = useState("");
   const [formData, setformData] = useState({
     email: "",
     password: "",
@@ -52,48 +55,31 @@ export function Formlogin() {
         return;
       }
       
-      const data = await GetMe();
-      const infoUser = await data.json();
-      
-      if (!data.ok || !infoUser.data || infoUser.data.length === 0) {
+      const loggedUser = await refreshUser();
+
+      if (!loggedUser) {
         setErrorMessage("Error al recuperar el perfil de usuario");
         setIsLoading(false);
         return;
       }
-      
-      window.localStorage.setItem(
-        "user",
-        JSON.stringify({
-          email: infoUser.data[0].User_email,
-          id: infoUser.data[0].Client_id,
-          role: infoUser.data[0].Role,
-          name: infoUser.data[0].User_names,
-          LastName: infoUser.data[0].User_lastnames,
-          Img: infoUser.data[0].Img_rute,
-        }),
-      );
 
-      if (infoUser.data[0].first_login) {
+      if (loggedUser.firstLogin) {
+        setPendingRole(loggedUser.role);
         setfirst(true);
       } else {
-        goto(infoUser.data[0].Role);
+        navigate(getDefaultRouteForRole(loggedUser.role));
       }
-    } catch (error) {
+    } catch {
       setErrorMessage("Error de conexión con el servidor");
     } finally {
       setIsLoading(false);
     }
   }
 
-  function goto(Role: String) {
-    if (Role === "Employee") {
-      navigate("/tasksview");
-    } else if (
-      (Role === "admin") ||
-      (Role === "supervisor")
-    ) {
-      navigate("/AdminView/Dashboard");
-    }
+  async function handlePasswordChanged() {
+    const updatedUser = await refreshUser();
+    setfirst(false);
+    navigate(getDefaultRouteForRole(updatedUser?.role || pendingRole));
   }
 
   function ShowPassword() {
@@ -150,7 +136,7 @@ export function Formlogin() {
       </form>
       {firstlogin && (
         <Modal>
-          <ChangePass />
+          <ChangePass onSuccess={handlePasswordChanged} />
         </Modal>
       )}
     </div>

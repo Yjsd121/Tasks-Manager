@@ -10,6 +10,7 @@ import { type SelectChangeEvent } from "@mui/material/Select";
 import "./AddTaskform.css";
 import { type Task } from "../../type";
 import { API_URL } from "@/service/Api";
+import { normalizeRole, useUser } from "@/context/usercontext";
 
 interface Props {
   task: Task | null;
@@ -36,15 +37,21 @@ interface User {
   User_names: string;
 }
 export const AddTask: React.FC<Props> = ({ task, onCancel, onSave }) => {
+  const { user } = useUser();
+  const isEmployee = normalizeRole(user?.role) === "employee";
+
   //STATES
   const [formData, setFormData] = React.useState({
     ...initialTask,
     ...task,
+    assignedTo: isEmployee
+      ? user?.id || task?.assignedTo || ""
+      : task?.assignedTo || "",
     dueDate: formatDateInput(task?.dueDate),
   });
 
   const [error, setError] = React.useState("");
-  const isEditing = Boolean(task?.id);
+  const isEditing = Boolean(task?.taskId || task?.id);
   const [userIDs, setUsersid] = React.useState<User[]>([]);
 
   const handleInputChange = (
@@ -67,31 +74,37 @@ export const AddTask: React.FC<Props> = ({ task, onCancel, onSave }) => {
     }));
   };
 
-  const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     try {
-      await onSave(formData);
-    } catch (error: any) {
-      setError(error.message);
+      const payload = isEmployee
+        ? { ...formData, assignedTo: user?.id || formData.assignedTo }
+        : formData;
+      await onSave(payload);
+    } catch (error: unknown) {
+      setError(error instanceof Error ? error.message : "Error saving task");
     }
   };
 
   React.useEffect(() => {
+    if (isEmployee) return;
+
     const getUsers = async () => {
       const response = await fetch(`${API_URL}/Adminview/userid`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
-          },
+        },
         credentials: "include",
       });
 
+      if (!response.ok) return;
       const data = await response.json();
-      setUsersid(data.data);
+      setUsersid(data.data || []);
     };
 
-    getUsers();
-  }, []);
+    void getUsers();
+  }, [isEmployee]);
 
   return (
     <form className="custom-form" onSubmit={handleSubmit}>
@@ -137,24 +150,26 @@ export const AddTask: React.FC<Props> = ({ task, onCancel, onSave }) => {
           </FormControl>
         </Box>
 
-        <Box sx={{ minWidth: 120 }}>
-          <FormControl fullWidth required>
-            <InputLabel>Assigned to</InputLabel>
+        {!isEmployee && (
+          <Box sx={{ minWidth: 120 }}>
+            <FormControl fullWidth required>
+              <InputLabel>Assigned to</InputLabel>
 
-            <Select
-              name="assignedTo"
-              value={formData.assignedTo}
-              label="Assigned to"
-              onChange={handleSelectChange}
-            >
-              {userIDs.map((user) => (
-                <MenuItem key={user.Client_id} value={user.Client_id}>
-                  {user.User_names}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-        </Box>
+              <Select
+                name="assignedTo"
+                value={formData.assignedTo}
+                label="Assigned to"
+                onChange={handleSelectChange}
+              >
+                {userIDs.map((item) => (
+                  <MenuItem key={item.Client_id} value={item.Client_id}>
+                    {item.User_names}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </Box>
+        )}
 
         <input
           className="form-input input-date"

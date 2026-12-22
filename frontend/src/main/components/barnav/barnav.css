@@ -1,42 +1,86 @@
 .barnav {
   display: flex;
   flex-direction: row;
-  justify-content: space-around;
+  justify-content: space-between;
   align-items: center;
-  padding: 15px;
-  background-color: #e6e9ef;
-  box-shadow: 0 6px 12px rgba(163, 177, 198, 0.4);
+  padding: 12px 32px;
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border-color);
   position: sticky;
   top: 0;
   z-index: 100;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.brand-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--text-primary);
+  font-family: "Outfit", "Inter", sans-serif;
+  font-weight: 600;
+  font-size: 1.05rem;
 }
 
 .links {
   display: flex;
-  justify-content: space-between;
-  gap: 1rem;
+  align-items: center;
+  gap: 10px;
 }
 
 .link {
-  background-color: #e6e9ef;
-  gap: .5rem;
-  border-radius: 12px;
-  padding: 10px 15px;
+  background-color: transparent;
+  border: 1px solid var(--border-color);
+  gap: 6px;
+  border-radius: 10px;
+  padding: 8px 14px;
+  height: 38px;
   text-decoration: none;
-  color: #5a6474;
+  color: var(--text-secondary);
   display: flex;
   justify-content: center;
   align-items: center;
+  font-size: 0.88rem;
   font-weight: 500;
-  box-shadow: 4px 4px 8px rgba(163, 177, 198, 0.4), 
-              -4px -4px 8px rgba(255, 255, 255, 0.7);
-  transition: all 0.2s ease;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.link.icon-only {
+  width: 38px;
+  padding: 0;
 }
 
 .link:hover {
-  color: #5b5fc7;
-  box-shadow: inset 3px 3px 6px rgba(163, 177, 198, 0.4), 
-              inset -3px -3px 6px rgba(255, 255, 255, 0.7);
+  background-color: var(--bg-surface-subtle);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.logout-link:hover {
+  background-color: var(--danger-soft);
+  color: var(--danger);
+  border-color: transparent;
+}
+
+.user-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 6px;
+  border-radius: 999px;
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.user-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
 }
 
 /* Responsiveness for Mobile */
@@ -44,14 +88,15 @@
   .barnav {
     flex-direction: column;
     gap: 10px;
-    padding: 10px;
+    padding: 12px 16px;
   }
   .links {
     width: 100%;
-    justify-content: space-around;
+    justify-content: space-between;
+    flex-wrap: wrap;
   }
   .link {
-    font-size: 0.9rem;
-    padding: 8px 10px;
+    font-size: 0.82rem;
+    padding: 6px 10px;
   }
 }

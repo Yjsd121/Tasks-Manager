@@ -20,12 +20,14 @@ const loginSchema = z.object({
 
 // Middleware: Validación de datos
 const validateLogin = (req: express.Request, res: express.Response, next: express.NextFunction) => {
-  try {
-    loginSchema.parse(req.body);
-    next();
-  } catch (err: any) {
-    return res.status(400).json({ ok: false, message: err.errors[0].message });
+  const result = loginSchema.safeParse(req.body);
+  if (!result.success) {
+    return res.status(400).json({
+      ok: false,
+      message: result.error.issues[0]?.message || "Datos de inicio de sesión inválidos",
+    });
   }
+  next();
 };
 
 // Inyectamos los middlewares en la ruta

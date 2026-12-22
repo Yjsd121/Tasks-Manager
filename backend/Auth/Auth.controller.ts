@@ -10,7 +10,6 @@ export const authlogin = async (req: Request, res: Response) => {
       password?: string;
     };
 
-    // La validación ya se hace en el middleware, por lo que email y password existen
     const user = await getCredentials(email!);
 
     // Mensaje de error genérico para prevenir enumeración

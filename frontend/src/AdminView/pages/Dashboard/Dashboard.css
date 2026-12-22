@@ -1,34 +1,39 @@
 .Dashboard-layout {
   display: flex;
   min-height: 100vh;
-  background: #e6e9ef;
-  flex-direction: row; /* Default desktop */
+  background: var(--bg-page);
+  flex-direction: row;
 }
 
 .dashboard-content {
   flex: 1;
+  width: auto;
+  min-width: 0;
   display: flex;
-  padding: 24px;
+  padding: 24px 28px;
   flex-direction: column;
-  gap: 24px;
-  max-width: 100%;
+  gap: 20px;
+  box-sizing: border-box;
 }
 
 .dashboard-header {
-  border-radius: 16px;
+  border-radius: 14px;
   padding: 20px 24px;
-  /* Neumorphic shadow handled by .CardStyle */
 }
 
 .dashboard-title h2 {
   margin: 0;
-  font-size: 2rem;
-  color: #5a6474;
+  font-family: "Outfit", "Inter", sans-serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
 }
 
 .dashboard-title p {
   margin-top: 4px;
-  color: #7c8599;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
 }
 
 .dashboard-stats {
@@ -37,63 +42,83 @@
 
 .charts-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 20px;
   width: 100%;
 }
 
 .chart-card {
-  border-radius: 16px;
+  border-radius: 14px;
   padding: 20px;
   overflow: hidden;
-  color: #5a6474;
+  color: var(--text-primary);
 }
 
 .chart-card h3 {
+  font-family: "Outfit", "Inter", sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
   margin-bottom: 1rem;
+  color: var(--text-primary);
 }
 
 .minicards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 16px;
   width: 100%;
 }
 
 .minicard {
-  padding: 20px;
+  padding: 18px 20px;
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 1.5rem;
-  border-radius: 16px;
+  gap: 1rem;
+  border-radius: 14px;
+}
+
+.minicard .icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--border-color);
+  flex-shrink: 0;
 }
 
 .tiitle-tasks {
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-primary);
 }
 
 .tasks-cont {
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: .5rem;
-  font-size: .9rem;
-  color: #5a6474;
+  gap: 0.75rem;
+  margin-top: 8px;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
 }
 
 /* Responsiveness for Mobile */
 @media (max-width: 768px) {
   .Dashboard-layout {
-    flex-direction: column; /* Stack Sidebar on top or bottom */
+    flex-direction: column;
   }
-  
+
   .dashboard-content {
-    padding: 12px;
+    padding: 16px 16px 80px;
   }
-  
-  .charts-grid, .minicards {
+
+  .charts-grid,
+  .minicards {
     grid-template-columns: 1fr;
   }
 }

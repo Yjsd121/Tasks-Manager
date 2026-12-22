@@ -1,11 +1,16 @@
 import type { Request, Response } from "express";
 import * as tasksservice from "./getTasks.service.js";
 import type { TaskInput } from "../models/Task.js";
+import { normalizeRole } from "../middlewares/Role.middleware.js";
 
 interface ValidationResult { errors: string[] }
 
 const getAuthenticatedUserId = (req: Request): string | null => {
   return typeof req.user?.id === "string" ? req.user.id : null;
+};
+
+const isEmployee = (req: Request): boolean => {
+  return normalizeRole(req.user?.role) === "employee";
 };
 
 const getRouteParam = (req: Request, name: string): string | null => {
@@ -57,7 +62,21 @@ export const gettasks = async (req: Request, res: Response) => {
 
 export const createtask = async (req: Request, res: Response) => {
   try {
-    const task = await tasksservice.createtask(req.body as TaskInput, req.user);
+    const userId = getAuthenticatedUserId(req);
+
+    if (!userId) {
+      return res.status(401).json({
+        ok: false,
+        message: "Usuario no autenticado",
+      });
+    }
+
+    const payload: TaskInput = { ...(req.body as TaskInput) };
+    if (isEmployee(req)) {
+      payload.assignedTo = userId;
+    }
+
+    const task = await tasksservice.createtask(payload, req.user);
 
     if (hasErrors(task)) {
       return res.status(400).json({
@@ -82,6 +101,14 @@ export const createtask = async (req: Request, res: Response) => {
 export const updatetask = async (req: Request, res: Response) => {
   try {
     const id = getRouteParam(req, "id");
+    const userId = getAuthenticatedUserId(req);
+
+    if (!userId) {
+      return res.status(401).json({
+        ok: false,
+        message: "Usuario no autenticado",
+      });
+    }
 
     if (!id) {
       return res.status(400).json({
@@ -90,7 +117,26 @@ export const updatetask = async (req: Request, res: Response) => {
       });
     }
 
-    const task = await tasksservice.updatetask(id, req.body as TaskInput);
+    const existingTask = await tasksservice.gettaskbyid(id);
+    if (!existingTask) {
+      return res.status(404).json({
+        ok: false,
+        message: "Tarea no encontrada",
+      });
+    }
+
+    const payload: TaskInput = { ...(req.body as TaskInput) };
+    if (isEmployee(req)) {
+      if (existingTask.assignedTo !== userId) {
+        return res.status(403).json({
+          ok: false,
+          message: "No tienes permisos para editar esta tarea",
+        });
+      }
+      payload.assignedTo = userId;
+    }
+
+    const task = await tasksservice.updatetask(id, payload);
 
     if (hasErrors(task)) {
       return res.status(400).json({
@@ -122,11 +168,34 @@ export const updatetask = async (req: Request, res: Response) => {
 export const deletetask = async (req: Request, res: Response) => {
   try {
     const id = getRouteParam(req, "id");
+    const userId = getAuthenticatedUserId(req);
+
+    if (!userId) {
+      return res.status(401).json({
+        ok: false,
+        message: "Usuario no autenticado",
+      });
+    }
 
     if (!id) {
       return res.status(400).json({
         ok: false,
         message: "Id de tarea invalido",
+      });
+    }
+
+    const existingTask = await tasksservice.gettaskbyid(id);
+    if (!existingTask) {
+      return res.status(404).json({
+        ok: false,
+        message: "Tarea no encontrada",
+      });
+    }
+
+    if (isEmployee(req) && existingTask.assignedTo !== userId) {
+      return res.status(403).json({
+        ok: false,
+        message: "No tienes permisos para eliminar esta tarea",
       });
     }
 

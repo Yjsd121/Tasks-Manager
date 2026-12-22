@@ -8,10 +8,13 @@ import { AddUserForm } from "../../forms/Adduser";
 
 import { type User } from "../../../type";
 import { API_URL } from "@/service/Api";
+import { normalizeRole, useUser } from "@/context/usercontext";
 
 export function AdminView() {
   const [data, setdata] = useState<User[]>([]);
   const navigate = useNavigate();
+  const { user, clearUser } = useUser();
+  const isAdmin = normalizeRole(user?.role) === "admin";
 
   const [editData, setEdit] = useState<User | null>(null);
 
@@ -20,31 +23,31 @@ export function AdminView() {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        },
-        credentials: "include",
+      },
+      credentials: "include",
     });
     if (!response.ok) {
-      if (response.statusText === "Unauthorized") {
+      if (response.status === 401 || response.statusText === "Unauthorized") {
+        clearUser();
         navigate("/");
       }
-      throw new Error("Error fetching tasks");
+      throw new Error("Error fetching users");
     }
 
     const info = await response.json();
     return info.data;
   }
 
-  async function saveuser(user: FormData) {
-    const id = user.get("Client_id")?.toString();
+  async function saveuser(userForm: FormData) {
+    const id = userForm.get("Client_id")?.toString();
     const isEditng = Boolean(id);
     const response = await fetch(
       `${API_URL}/Adminview${isEditng ? `/${id}` : "/create"}`,
       {
         method: isEditng ? "PUT" : "POST",
-        headers: {
-          },
+        headers: {},
         credentials: "include",
-        body: user,
+        body: userForm,
       },
     );
     const data = await response.json();
@@ -58,8 +61,8 @@ export function AdminView() {
 
     setdata((prevUser) => {
       if (isEditng) {
-        return prevUser.map((user) =>
-          user.Client_id === data.data.Client_id ? data.data : user,
+        return prevUser.map((u) =>
+          u.Client_id === data.data.Client_id ? data.data : u,
         );
       }
 
@@ -74,21 +77,21 @@ export function AdminView() {
       method: "DELETE",
       headers: {
         "Content-Type": "application/json",
-        },
-        credentials: "include",
+      },
+      credentials: "include",
     });
 
     if (!response.ok) {
       throw new Error("Error deleting user");
     }
 
-    setdata((prevUser) => prevUser.filter((User) => User.Client_id !== id));
+    setdata((prevUser) => prevUser.filter((u) => u.Client_id !== id));
   }
 
   useEffect(() => {
     async function loaddata() {
-      const data = await getusers();
-      setdata(data || []);
+      const users = await getusers();
+      setdata(users || []);
     }
 
     loaddata();
@@ -97,8 +100,8 @@ export function AdminView() {
   const totalusers = data.length;
   const [show, setshow] = useState(false);
 
-  function OpenEditmodal(data: User) {
-    setEdit(data);
+  function OpenEditmodal(selected: User) {
+    setEdit(selected);
     setshow(true);
   }
 
@@ -117,25 +120,28 @@ export function AdminView() {
             <p>{totalusers} usuarios registrados</p>
           </div>
 
-          <button
-            onClick={() => {
-              setshow(true);
-            }}
-            className="btn-add-user"
-          >
-            Nuevo Usuario
-          </button>
+          {isAdmin && (
+            <button
+              onClick={() => {
+                setshow(true);
+              }}
+              className="btn-add-user"
+            >
+              Nuevo Usuario
+            </button>
+          )}
         </section>
 
         <section className="table-section">
           <UsersTable
             users={data}
+            canManage={isAdmin}
             onEdit={OpenEditmodal}
             onDelete={deleteUser}
           />
         </section>
 
-        {show && (
+        {isAdmin && show && (
           <Modal>
             <AddUserForm
               user={editData}

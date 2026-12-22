@@ -10,14 +10,16 @@ export const Minichart: React.FC<Props> = ({ stats }) => {
     <section className="minichart-container">
       {stats.map((item) => (
         <div
-          className="chart"
+          className="chart CardStyle"
           style={{
-            background: item.color,
+            borderTopColor: item.color,
           }}
           key={item.id}
         >
-          <h3>{item.title}</h3>
-          <p>{item.quantity}</p>
+          <span className="chart-label">{item.title}</span>
+          <p className="chart-value" style={{ color: item.color }}>
+            {item.quantity}
+          </p>
         </div>
       ))}
     </section>

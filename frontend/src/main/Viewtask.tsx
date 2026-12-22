@@ -6,30 +6,29 @@ import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { type ListStast } from "../type";
 import { API_URL } from "@/service/Api";
+import { useUser } from "@/context/usercontext";
 
 export function Viewtask() {
   const navigate = useNavigate();
+  const { user, clearUser } = useUser();
   const [Data, setdata] = useState<ListStast>([]);
 
   async function MiniData() {
     try {
-      const userString = window.localStorage.getItem("user");
-      const user = userString ? JSON.parse(userString) : null;
-
-      const response = await fetch(`${API_URL}/Minichart/${user.name}`, {
+      const response = await fetch(`${API_URL}/Minichart/${user?.name || "me"}`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
-          },
+        },
         credentials: "include",
       });
 
       if (!response.ok) {
-        if (response.statusText === "Unauthorized") {
+        if (response.status === 401 || response.statusText === "Unauthorized") {
+          clearUser();
           navigate("/");
-          window.localStorage.clear();
         }
-        throw new Error("Error fetching tasks");
+        throw new Error("Error fetching stats");
       }
       const data = await response.json();
 
